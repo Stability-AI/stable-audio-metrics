@@ -140,7 +140,9 @@ def passt_kld(ids, eval_path, eval_files_extension='.wav', ref_path=None, ref_fi
     -- no_ids: it is possible that some reference audio is corrupted or not present. Ignore some this list of ids.
     -- collect (default='mean'): for longer inputs, aggregate/collect via 'mean' or 'max' pooling along the logits vector.
     Returns:
-    -- KL divergence
+    -- KL divergence, averaged over successfully evaluated pairs.
+
+    Raises ValueError if no pairs were successfully evaluated.
     """
     with open(os.devnull, 'w') as f, contextlib.redirect_stdout(f): # capturing all useless outputs from passt
         # load model
@@ -198,7 +200,10 @@ def passt_kld(ids, eval_path, eval_files_extension='.wav', ref_path=None, ref_fi
                 count += 1
             except Exception as e:
                 print(f"An unexpected error occurred with {id}: {e}\nIf you failed to download it you can add it to no_ids list.")
-    return passt_kl / count if count > 0 else 0
+
+    if count == 0:
+        raise ValueError('No valid audio pairs for PaSST KL divergence.')
+    return passt_kl / count
 
 
 if __name__ == "__main__":
